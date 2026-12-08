@@ -22,10 +22,10 @@
     if (broker === qrBroker && phoneUrl) return; qrBroker = broker;
     phoneUrl = YF.CONFIG.phoneUrl + (YF.CONFIG.phoneUrl.indexOf('?') < 0 ? '?' : '&') + 'r=' + room;
     if (broker) phoneUrl += '&broker=' + encodeURIComponent(broker);
-    var qr = qrcode(0, 'M'); qr.addData(phoneUrl); qr.make(); $('qr').innerHTML = qr.createImgTag(8, 0);
+    var qr = qrcode(0, 'M'); qr.addData(phoneUrl); qr.make(); $('qr').innerHTML = $('qr2').innerHTML = qr.createImgTag(8, 0);
     if (window.YF_TV) window.YF_TV.phoneUrl = phoneUrl;
   }
-  $('roomCode').textContent = room;
+  $('roomCode').textContent = $('roomCode2').textContent = room;
   $('urlTxt').textContent = YF.CONFIG.phoneUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
   makeQr(null);
 
@@ -77,9 +77,9 @@
           var last = k === path.length - 1;
           dispPos[p.pid] = path[k]; layoutPawns(); hop(p.pid, last);
           if (path[k] === 0 && passed) { YF.Audio.sfx('gain', 0.9); moneyFx(p, YF.SALAIRE); }
-          else YF.Audio.sfx('pion_saut' + (1 + k % 3), last ? 1 : 0.75);
+          else YF.Audio.sfx('pion_saut' + (1 + k % 3), 1);
           k++;
-          if (last) setTimeout(function () { YF.Audio.sfx('marteau', 0.35); }, 300);
+          if (last) setTimeout(function () { YF.Audio.sfx('pion_arrivee', 1); }, 260);
           if (last) setTimeout(function () { var e = pawnEls[p.pid]; if (e) e.classList.remove('moving', 'land'); d(); }, 900);
           else setTimeout(step, STEP);
         })();
@@ -307,10 +307,13 @@
     if (E.phase === 'lobby') { showScreen('lobby'); renderLobby(); broadcast(); return; }
     if (E.phase === 'over') { broadcast(); return; }
     showScreen('game');
-    E.players.forEach(function (p) { dispPos[p.pid] = p.pos; });
+    // pendant une animation, les pions restent là où on les voit : ils ne sautent pas à l'arrivée en avance
+    if (!busy && !anim.length) E.players.forEach(function (p) { dispPos[p.pid] = p.pos; });
+    else E.players.forEach(function (p) { if (dispPos[p.pid] == null) dispPos[p.pid] = p.pos; });
     renderCells(); layoutPawns(); renderSide(); renderPlayers(); renderLog(); renderTimer(); refreshPop();
     broadcast();
   }
+  YF.Audio.preload(['achat','adjuge','carte_pose','carte_sort','clic','des_lance','des_secoue','faillite','gain','marteau','mise','paie','pieces','pion_saut1','pion_saut2','pion_saut3','pion_arrivee','prison_porte','sirene','tour','victoire']);
   function showScreen(id) { ['lobby', 'game', 'final'].forEach(function (s) { $(s).hidden = s !== id; }); YF.Audio.music(id === 'game' ? 'musique_jeu' : 'musique_accueil'); }
 
   /* ---------- accueil ---------- */
@@ -371,6 +374,7 @@
       case 'duree': setDuree(+m.v); return;
       case 'start': if (E.phase === 'lobby' && E.player(pid)) { startGame(); return; } break;
       case 'replay': if (E.phase === 'over') { startGame(); return; } break;
+      case 'quit': if (E.phase === 'over') { quitApp(); return; } break;
       case 'vol': YF.Audio.setVol(m.music, m.sfx); return;
       default: act(pid, m);
     }
@@ -465,6 +469,10 @@
   }
 
   /* ---------- télécommande ---------- */
+  // Quitter = fermer vraiment l'application (sinon la télé la met en pause et la reprend mal)
+  function quitApp() { try { tizen.application.getCurrentApplication().exit(); } catch (x) {} }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) quitApp(); });
+  document.addEventListener('webkitvisibilitychange', function () { if (document.webkitHidden) quitApp(); });
   addEventListener('keydown', function (e) {
     var k = e.keyCode;
     if (k === 13) { if ((E.phase === 'lobby' && E.players.length >= 2) || E.phase === 'over') startGame(); }
@@ -473,7 +481,7 @@
       else if (k === 37 || k === 39) { var i = DUREES.indexOf(E.settings.duree); i = (i + (k === 39 ? 1 : DUREES.length - 1)) % DUREES.length; setDuree(DUREES[i]); }
     }
     if (k === 10252 || k === 415 || k === 19 || k === 77) { var mu = YF.Audio.mute(); toast(mu ? 'Musique coupée' : 'Musique remise'); }
-    if (k === 10009 || k === 8) { try { tizen.application.getCurrentApplication().exit(); } catch (x) {} }
+    if (k === 10009 || k === 8) quitApp();
   });
   try { ['MediaPlayPause', 'MediaPlay', 'MediaPause'].forEach(function (n) { tizen.tvinputdevice.registerKey(n); }); } catch (x) {}
   function toast(t) { var e = $('toast'); if (!e) { e = el('div', ''); e.id = 'toast'; document.body.appendChild(e); } e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
