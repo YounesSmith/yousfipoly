@@ -328,7 +328,7 @@
 
   /* ---------- réglages ---------- */
   $('gear').onclick = function () {
-    openModal('<div class="card stack"><h1 class="t">Réglages</h1><label>Musique de la télé<input type="range" id="vm" min="0" max="100" value="50"></label><label>Bruitages de la télé<input type="range" id="vs" min="0" max="100" value="80"></label>' +
+    openModal('<div class="card stack"><h1 class="t">Réglages</h1><label>Musique de la télé<input type="range" id="vm" min="0" max="100" value="65"></label><label>Bruitages de la télé<input type="range" id="vs" min="0" max="100" value="80"></label>' +
       '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="vb"' + (vibe ? ' checked' : '') + '> Vibrations</label></div>' +
       '<div class="card rules"><h1 class="t">Règles</h1>' +
       '<h3>But du jeu</h3><p>Être le dernier joueur à ne pas faire faillite… ou le plus riche quand le temps est écoulé.</p>' +
