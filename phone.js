@@ -12,6 +12,22 @@
   var myName = ''; try { myName = localStorage.getItem('ypoly_name') || ''; } catch (e) {}
   var pickChar = null, V = null, lobby = null, net = null, T = '';
   var vibe = true; try { vibe = localStorage.getItem('ypoly_vibe') !== '0'; } catch (e) {}
+  // Secousse des dés : vraie vibration sur Android ; sur iPhone (iOS 18+), petit « tap » via un interrupteur caché
+  var hapt = null;
+  function iosTap() {
+    try {
+      if (!hapt) {
+        hapt = document.createElement('label'); hapt.style.cssText = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;overflow:hidden';
+        var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); hapt.appendChild(i); document.body.appendChild(hapt);
+      }
+      hapt.click();
+    } catch (e) {}
+  }
+  function diceShake() {
+    if (!vibe) return;
+    if (navigator.vibrate) { try { navigator.vibrate([35, 45, 35, 45, 40, 60, 45, 110, 90]); } catch (e) {} }
+    else iosTap();
+  }
   function buzz(ms) { if (vibe && navigator.vibrate) try { navigator.vibrate(ms || 30); } catch (e) {} }
   function toast(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, 2600); }
 
@@ -144,7 +160,7 @@
   function renderStart(me) {
     app.innerHTML = fortune(me) + '<img class="pion" src="' + IMG + 'pion_' + me.char + '.png" alt="">' + posTxt(me) +
       '<button class="btn huge" id="roll"><img src="' + IMG + 'de3d_a.png" alt="">LANCER<br>LES DÉS</button>' + tools(me);
-    $('roll').onclick = function () { act('roll'); buzz(60); };
+    $('roll').onclick = function () { diceShake(); send('roll'); };
     bindTools();
   }
   function renderMoving(me) {
@@ -178,7 +194,7 @@
       '<div class="stack"><button class="btn vert huge" id="jr"><img src="' + IMG + 'de3d_a.png">Tenter un double</button>' +
       '<button class="btn rouge mid" id="jp"' + (me.cash < YF.AMENDE ? ' disabled' : '') + '><img class="ic" src="' + IMG + 'ico_pieces.png">Payer ' + fmt(YF.AMENDE) + '</button>' +
       '<button class="btn violet mid" id="jc"' + (me.jailCards ? '' : ' disabled') + '><img class="ic" src="' + IMG + 'ico_libere.png">Utiliser ma carte Libéré de prison</button></div>' + tools(me);
-    $('jr').onclick = function () { act('roll'); }; $('jp').onclick = function () { act('payjail'); }; $('jc').onclick = function () { act('usecard'); };
+    $('jr').onclick = function () { diceShake(); send('roll'); }; $('jp').onclick = function () { act('payjail'); }; $('jc').onclick = function () { act('usecard'); };
     bindTools();
   }
   function othersList() {
@@ -227,8 +243,9 @@
     var w = player(V.winner), rk = V.players.slice().sort(function (a, b) { if (a.out !== b.out) return a.out ? 1 : -1; return b.worth - a.worth; });
     app.innerHTML = '<div class="card" style="text-align:center"><img src="' + IMG + 'ico_couronne.png" style="width:90px;margin-bottom:-14px;position:relative"><img class="pion" src="' + IMG + 'pion_' + w.char + '.png"><h1 class="t">' + (w.pid === pid ? 'Tu as gagné !' : 'Victoire de ' + esc(w.name) + ' !') + '</h1></div>' +
       '<div class="card"><div class="plist">' + rk.map(function (p, i) { return '<div class="l"><b>' + (i + 1) + '</b><img src="' + face(p) + '"><span>' + esc(p.name) + '</span><span class="c">' + (p.out ? 'Faillite' : fmt(p.worth)) + '</span></div>'; }).join('') + '</div></div>' +
-      '<button class="btn vert huge" id="rp">Rejouer</button>';
+      '<button class="btn vert huge" id="rp">Rejouer</button><button class="btn" id="qt" style="margin-top:12px">Quitter le jeu sur la télé</button>';
     $('rp').onclick = function () { act('replay'); };
+    $('qt').onclick = function () { if (confirmBox('Fermer Yousfipoly sur la télé ?')) act('quit'); };
   }
 
   /* ---------- notifications ---------- */
