@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>Yousfipoly</title>
+<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<div id="stage">
+  <!-- ===== accueil ===== -->
+  <section id="lobby" class="screen">
+    <img id="lobbyLogo" src="assets/img/logo.png" alt="Yousfipoly">
+    <div id="qrBox" class="pan">
+      <div class="qrT">Jouez sur votre téléphone</div>
+      <div class="qrS">Scanne le code ou va sur <span id="urlTxt"></span></div>
+      <div id="qr"></div>
+      <div id="roomCode" class="titreJeu"></div>
+    </div>
+    <div id="optBox" class="pan">
+      <div class="optL"><span class="lbl">Joueurs virtuels</span><span class="k">▲</span>ajouter <span class="k">▼</span>retirer</div>
+      <div class="optL"><span class="lbl">Durée</span><span class="k">◀ ▶</span><b id="dureeTxt">Illimitée</b></div>
+    </div>
+    <div id="lobbyChars"></div>
+    <div id="lobbyHelp" class="titreJeu">En attente des joueurs… scanne le QR code</div>
+  </section>
+
+  <!-- ===== partie ===== -->
+  <section id="game" class="screen" hidden>
+    <div id="left">
+      <img id="miniLogo" src="assets/img/logo.png" alt="">
+      <div id="turnBox" class="pan">
+        <div id="turnTitle" class="titreJeu">Au tour de</div>
+        <div id="turnPion"><img id="turnImg" alt=""></div>
+        <div id="dice"><img id="d1" alt=""><img id="d2" alt=""></div>
+        <div id="turnTxt"></div>
+      </div>
+      <div id="timer" class="pan" hidden></div>
+    </div>
+    <div id="boardWrap">
+      <img id="board" src="assets/img/plateau.jpg" alt="">
+      <div id="cells"></div>
+      <div id="pawns"></div>
+      <div id="pop" hidden></div>
+    </div>
+    <div id="right">
+      <div id="logBox" class="pan"><div class="ph titreJeu">Journal</div><div id="log"></div></div>
+      <div id="playersBox" class="pan"><div class="ph titreJeu">Joueurs</div><div id="players"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== fin ===== -->
+  <section id="final" class="screen" hidden>
+    <img id="finalBg" src="assets/img/banniere.jpg" alt="">
+    <div id="finalBox" class="pan">
+      <img id="finalCrown" src="assets/img/ico_couronne.png" alt="">
+      <img id="finalImg" alt="">
+      <div id="finalTitle" class="titreJeu"></div>
+      <div id="finalSub"></div>
+      <div id="ranking"></div>
+      <div id="finalHelp">Appuie sur OK ou sur « Rejouer » dans ton téléphone pour une nouvelle partie</div>
+    </div>
+  </section>
+  <div id="netStatus">○ connexion…</div>
+</div>
+<script src="shared/qrcode.js"></script>
+<script src="shared/data.js"></script>
+<script src="shared/config.js"></script>
+<script src="shared/net.js"></script>
+<script src="shared/audio.js"></script>
+<script src="engine.js"></script>
+<script src="bot.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>
