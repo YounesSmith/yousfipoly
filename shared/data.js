@@ -109,7 +109,7 @@ var YF = YF || {};
   ];
 
   YF.CASES = C; YF.GROUPES = G; YF.CHARS = CHARS; YF.CHANCE = CHANCE; YF.POT = POT;
-  YF.START_CASH = 1500; YF.SALAIRE = 200; YF.AMENDE = 50;
+  YF.START_CASH = 900; YF.SALAIRE = 200; YF.AMENDE = 50;
   YF.GARE_LOYERS = [25, 50, 100, 200];
   YF.char = function (id) { for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i]; return null; };
   YF.groupe = function (g) { return C.filter(function (c) { return c.g === g; }); };
